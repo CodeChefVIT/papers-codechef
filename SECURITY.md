@@ -23,7 +23,7 @@ We actively maintain and accept security patches for the following branches:
 We welcome students reviewing the codebase and reporting security issues. Please follow these guidelines:
 
 - **Do not disrupt the live service**: Avoid denial-of-service attempts or automated vulnerability scanning tools that could exhaust API quotas or disrupt student access during exam periods.
-- **Do not access or alter real data**: Do not view, modify, or delete question papers or records belonging to other users.
+- **Do not tamper with production data**: Do not modify, delete, or corrupt papers, database records, or GCS files on the live site while testing a vulnerability. Demonstrate the issue on a local setup instead.
 - **Test in development**: Test against a local setup (`pnpm dev`) or against test fixtures whenever possible.
 - **Coordinate disclosure**: Give our team reasonable time to review and deploy a fix before publicly sharing details of the vulnerability.
 
