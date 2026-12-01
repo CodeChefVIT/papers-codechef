@@ -100,14 +100,29 @@ export async function checkAndSyncUpcomingSlots(): Promise<void> {
 
   if (!wonTheSync) return;
 
-  const freshSubjects = await UpcomingSubject.insertMany(
-    ranked.map((item) => ({
-      subject: item.subject,
-      slots: item.slots,
-    })),
-  );
+  try {
+    const freshSubjects = await UpcomingSubject.insertMany(
+      ranked.map((item) => ({
+        subject: item.subject,
+        slots: item.slots,
+      })),
+    );
 
-  await UpcomingSubject.deleteMany({
-    _id: { $nin: freshSubjects.map((subject) => subject._id) },
-  });
+    await UpcomingSubject.deleteMany({
+      _id: { $nin: freshSubjects.map((subject) => subject._id) },
+    });
+  } catch (error) {
+    await UpcomingSlot.updateOne(
+      { _id: wonTheSync._id, lastSyncedDate: today },
+      currentSlotDoc?.lastSyncedDate
+        ? {
+            $set: {
+              slot: currentSlotDoc.slot,
+              lastSyncedDate: currentSlotDoc.lastSyncedDate,
+            },
+          }
+        : { $unset: { lastSyncedDate: 1 } },
+    );
+    throw error;
+  }
 }
