@@ -40,6 +40,9 @@ yarn-error.log*
 # vercel
 .vercel
 .env.staging
+# backups written by scripts/dedupe-paper-requests.mjs
+paper-request-duplicates-*.json
+
 # typescript
 *.tsbuildinfo
 
