@@ -4,13 +4,28 @@ import { type ApiResponse, type PaperCounts } from "@/interface";
 import { chunkArray } from "@/lib/utils/array";
 
 const countsChanged = "paperCountsChanged";
+const visitorIdKey = "paperCountsVisitorId";
+const uuidShape = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function getVisitorId() {
+  try {
+    const saved = window.localStorage.getItem(visitorIdKey);
+    if (saved && uuidShape.test(saved)) return saved;
+    const fresh = window.crypto.randomUUID();
+    window.localStorage.setItem(visitorIdKey, fresh);
+    return fresh;
+  } catch {
+    return undefined;
+  }
+}
 
 export async function sendPaperActivity(kind: "view" | "download", paperIds: string[]) {
+  const visitorId = getVisitorId();
   for (const batch of chunkArray(paperIds, 100)) {
     try {
       const response = await axios.post<ApiResponse<Record<string, PaperCounts>>>(
         "/api/paper-counts",
-        { kind, paperIds: batch },
+        { kind, paperIds: batch, visitorId },
       );
       const counts = response.data.data;
       if (counts) {

@@ -12,6 +12,7 @@ const paperActivity = z.object({
     .array(z.string().refine((id) => Types.ObjectId.isValid(id)))
     .min(1)
     .max(100),
+  visitorId: z.string().uuid().optional(),
 });
 
 export async function POST(req: Request) {
@@ -23,8 +24,13 @@ export async function POST(req: Request) {
       return failure("send a kind of view or download and up to 100 paper ids", 400);
     }
 
-    const { kind, paperIds } = activity.data;
-    const counts = await countPaperActivity(kind, [...new Set(paperIds)], getClientIp(req));
+    const { kind, paperIds, visitorId } = activity.data;
+    const counts = await countPaperActivity(
+      kind,
+      [...new Set(paperIds)],
+      getClientIp(req),
+      visitorId,
+    );
 
     return success(counts);
   } catch (error) {

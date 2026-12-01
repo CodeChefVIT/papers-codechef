@@ -8,28 +8,42 @@ export type PaperActivity = "view" | "download";
 
 const countedField = { view: "views", download: "downloads" } as const;
 
-const upstashConfigured = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+const visitorsPerAddress = 50;
 
-const oncePerHour =
-  redis && upstashConfigured
-    ? new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(1, "1 h"), prefix: "paper-counts" })
-    : null;
+const oncePerVisitor = redis
+  ? new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(1, "1 h"), prefix: "paper-counts" })
+  : null;
 
-async function firstThisHour(key: string) {
-  if (!oncePerHour) return true;
-  const { success } = await oncePerHour.limit(key);
-  return success;
+const capPerAddress = redis
+  ? new Ratelimit({
+      redis,
+      limiter: Ratelimit.fixedWindow(visitorsPerAddress, "1 h"),
+      prefix: "paper-counts-address",
+    })
+  : null;
+
+async function shouldCount(kind: PaperActivity, paperId: string, ip: string, visitorId?: string) {
+  if (!oncePerVisitor || !capPerAddress) return true;
+
+  const visitor = visitorId ? `${ip}::${visitorId}` : ip;
+  const firstForVisitor = await oncePerVisitor.limit(`${visitor}::${kind}::${paperId}`);
+  if (!firstForVisitor.success) return false;
+  if (!visitorId) return true;
+
+  const underCap = await capPerAddress.limit(`${ip}::${kind}::${paperId}`);
+  return underCap.success;
 }
 
 export async function countPaperActivity(
   kind: PaperActivity,
   paperIds: string[],
-  visitor: string,
+  ip: string,
+  visitorId?: string,
 ): Promise<Record<string, PaperCounts>> {
   await connectToDatabase();
 
   const firstTimes = await Promise.all(
-    paperIds.map((paperId) => firstThisHour(`${visitor}::${kind}::${paperId}`)),
+    paperIds.map((paperId) => shouldCount(kind, paperId, ip, visitorId)),
   );
   const newlyCounted = paperIds.filter((_, index) => firstTimes[index]);
 
