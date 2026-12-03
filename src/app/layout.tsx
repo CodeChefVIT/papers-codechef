@@ -5,6 +5,7 @@ import { GeistSans } from "geist/font/sans";
 import Script from "next/script";
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
+// import Footer from "@/components/Footer";
 import ChildrenWrapper from "@/components/ChildrenWrapper";
 import { CoursesProvider } from "@/context/courseContext";
 import { PostHogProvider } from "@/components/PostHogProvider";
@@ -125,6 +126,7 @@ export default function RootLayout({
               <CoursesProvider>
                 <Navbar />
                 <ChildrenWrapper>{children}</ChildrenWrapper>
+                {/* <Footer /> */}
               </CoursesProvider>
             </div>
           </ThemeProvider>
