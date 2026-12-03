@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image, { type StaticImageData } from "next/image";
+// import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ccLogo from "../assets/codechef_logo.svg";
+// import ccLogo from "../assets/codechef_logo.svg";
 import ModeToggle from "@/components/toggle-theme";
 import {
   ArrowDownLeftIcon,
@@ -122,14 +122,14 @@ function Navbar() {
       <div className="flex items-center justify-between bg-inherit px-4 py-4 md:px-8 md:py-5">
         {}
         <div className="relative flex items-center gap-4">
-          <Link href="https://www.codechefvit.com/" target="_blank">
+          {/* <Link href="https://www.codechefvit.com/" target="_blank">
             <Image
               src={ccLogo as StaticImageData}
               alt="codechef-logo"
               height={60}
               width={60}
             />
-          </Link>
+          </Link> */}
 
           <Link
             href="/"
