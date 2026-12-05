@@ -19,6 +19,7 @@
     "@embedpdf/plugin-document-manager": "^2.14.0",
     "@embedpdf/plugin-export": "^2.14.0",
     "@embedpdf/plugin-render": "^2.14.0",
+    "@embedpdf/plugin-rotate": "^2.14.0",
     "@embedpdf/plugin-scroll": "^2.14.0",
     "@embedpdf/plugin-viewport": "^2.14.0",
     "@embedpdf/plugin-zoom": "^2.14.0",
