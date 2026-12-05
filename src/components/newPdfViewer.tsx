@@ -8,8 +8,9 @@ import { DocumentContent, DocumentManagerPluginPackage } from '@embedpdf/plugin-
 import { useZoom, ZoomPluginPackage, ZoomMode }          from '@embedpdf/plugin-zoom/react';
 import { RenderLayer, RenderPluginPackage }              from '@embedpdf/plugin-render/react';
 import { ExportPluginPackage }                           from '@embedpdf/plugin-export/react';
+import { RotatePluginPackage, useRotate }                from '@embedpdf/plugin-rotate/react';
 
-import { Download, Loader2, ZoomIn, ZoomOut, Maximize2, Minimize2, BookOpenText, X } from "lucide-react";
+import { Download, Loader2, ZoomIn, ZoomOut, Maximize2, Minimize2, BookOpenText, X, RotateCcw, RotateCw } from "lucide-react";
 import posthog from "posthog-js";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { downloadFile } from "../lib/utils/download";
@@ -71,6 +72,7 @@ const Controls = memo(function Controls({documentId, toggleFullscreen, isFullscr
   const { provides: zoomProv, state: zoomState } = useZoom(documentId);
   const { provides: scrollProv, state: scrollState } = useScroll(documentId);
   const { provides: scrollCapability } = useScrollCapability();
+  const { provides: rotateProv } = useRotate(documentId);
   const [pageNo, setPageNo] = useState("1");
   const [totalPages, setTotalPages] = useState(0);
   const editingRef = useRef(false);
@@ -219,6 +221,26 @@ const pageChange = useCallback(
       </Button>
 
       <ShareButton isFullscreen={isFullscreen} viewerRef={viewerRef} />
+
+      <Button
+        onClick={() => rotateProv?.rotateBackward()}
+        disabled={!rotateProv}
+        aria-label="Rotate counterclockwise (90°)"
+        className="h-10 w-10 rounded p-0 text-white bg-[#6536c1] transition hover:bg-[#7d4fc7] disabled:bg-gray-400"
+        title="Rotate counterclockwise (90°)"
+      >
+        <RotateCcw size={24} />
+      </Button>
+
+      <Button
+        onClick={() => rotateProv?.rotateForward()}
+        disabled={!rotateProv}
+        aria-label="Rotate clockwise (90°)"
+        className="h-10 w-10 rounded p-0 text-white bg-[#6536c1] transition hover:bg-[#7d4fc7] disabled:bg-gray-400"
+        title="Rotate clockwise (90°)"
+      >
+        <RotateCw size={24} />
+      </Button>
 
       <Button
         onClick={zoomOut}
@@ -594,6 +616,7 @@ export default function PDFViewer({
     createPluginRegistration(ZoomPluginPackage, {
       defaultZoomLevel: ZoomMode.FitPage,
     }),
+    createPluginRegistration(RotatePluginPackage),
     createPluginRegistration(ExportPluginPackage, {
       defaultFileName: `${name}.pdf`,
     }),
