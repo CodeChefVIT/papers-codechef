@@ -72,6 +72,7 @@ interface FilterActions {
   handleSelectAll: () => void;
   handleDeselectAll: () => void;
   handleDownloadSelected: () => Promise<void>;
+  handleOpenInNewTab: () => void;
   filtersNotPulled: () => void;
   noAppliedFilters: () => void;
   closeFilters: () => void;
@@ -150,6 +151,21 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
   }, []);
 
   const searchParams = useSearchParams();
+
+  const handleOpenInNewTab = useCallback(async () => {
+    if (selectedPapers.length === 0) {
+      toast.error("No papers selected to open in new tab.");
+      return;
+    }
+
+    selectedPapers.forEach((paper) => {
+      const url = `http://localhost:3000/paper/${paper._id}`;
+      console.log(`Opening ${url}`);
+      let newWindow = window.open(url, "_blank", "noopener,noreferrer");
+      console.log(newWindow);
+    });
+  }, [searchParams, selectedPapers]);
+
   const handleDownloadSelected = useCallback(async () => {
     if (downloadInProgress.current) return;
     if (selectedPapers.length === 0) {
@@ -166,7 +182,9 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       const zip = new JSZip();
       const uniquePapers = Array.from(
         new Set(selectedPapers.map((paper) => paper._id)),
-      ).map((id) => selectedPapers.find((paper) => paper._id === id)) as IPaper[];
+      ).map((id) =>
+        selectedPapers.find((paper) => paper._id === id),
+      ) as IPaper[];
 
       let failedCount = 0;
       // Different papers can share a generated name (e.g. same subject/exam/slot/year
@@ -303,7 +321,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
     () =>
       Math.ceil(
         (appliedFilters ? filteredPapers.length : papers.length) /
-        papersPerPage,
+          papersPerPage,
       ),
     [appliedFilters, filteredPapers.length, papers.length, papersPerPage],
   );
@@ -371,6 +389,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,
+      handleOpenInNewTab,
     }),
     [
       handleApplyFilters,
@@ -378,6 +397,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       handleSelectAll,
       handleDeselectAll,
       handleDownloadSelected,
+      handleOpenInNewTab,
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,

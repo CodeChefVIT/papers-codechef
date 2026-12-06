@@ -63,6 +63,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     handleSelectAll,
     handleDeselectAll,
     handleDownloadSelected,
+    handleOpenInNewTab,
     isDownloading,
   } = useFilters();
 
@@ -327,6 +328,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
               onDeselectAll={handleDeselectAll}
               onDownload={() => void handleDownloadSelected()}
               isDownloading={isDownloading}
+              onOpenInNewTab={() => void handleOpenInNewTab()}
             />
           </div>
 
