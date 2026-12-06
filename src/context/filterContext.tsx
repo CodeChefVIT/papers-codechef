@@ -18,6 +18,7 @@ import { type IPaper, type Filters } from "@/interface";
 import posthog from "posthog-js";
 import JSZip from "jszip";
 import { toast } from "react-hot-toast";
+import { X } from "lucide-react";
 import { getSecureUrl, generateFileName } from "@/lib/utils/download";
 
 interface FilterState {
@@ -155,10 +156,53 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
 
     selectedPapers.forEach((paper) => {
       const url = `http://localhost:3000/paper/${paper._id}`;
-      console.log(`Opening ${url}`);
-      let newWindow = window.open(url, "_blank", "noopener,noreferrer");
-      console.log(newWindow);
+      window.open(url, "_blank");
     });
+
+    if (selectedPapers.length > 1) {
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+      const isFirefox = /firefox|fxios/i.test(ua);
+      const isSafari =
+        /safari/i.test(ua) && !/chrome|crios|chromium|edg|opr/i.test(ua);
+      const helpUrl = isFirefox
+        ? "https://support.mozilla.org/en-US/kb/pop-blocker-settings-exceptions-troubleshooting#w_pop-up-blocker-settings"
+        : isSafari
+          ? "https://support.apple.com/en-us/102524"
+          : "https://support.google.com/chrome/answer/95472";
+
+      toast(
+        (t) => (
+          <div className="flex items-start gap-2">
+            <span>
+              Opening selected papers — if only one opened,{" "}
+              <a
+                href={helpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#5B4CDB] underline dark:text-[#B2B8FF]"
+              >
+                allow pop-ups
+              </a>{" "}
+              in your address bar.
+            </span>
+            <button
+              type="button"
+              onClick={() => toast.dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="mt-0.5 shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ),
+        {
+          id: "open-multiple-papers-hint",
+          duration: 6000,
+          className:
+            "!border-2 !border-black !bg-[#F3F5FF] !text-[#070114] !shadow-[2px_2px_0_0_#000] dark:!border-[#434dba] dark:!bg-[#0a0118] dark:!text-white dark:!shadow-[2px_2px_0_0_#434dba]",
+        },
+      );
+    }
   }, [searchParams, selectedPapers]);
 
   const handleDownloadSelected = useCallback(async () => {
