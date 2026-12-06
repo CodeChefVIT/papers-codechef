@@ -153,7 +153,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
 
   const searchParams = useSearchParams();
 
-  const handleOpenInNewTabs = useCallback(async () => {
+  const handleOpenInNewTabs = useCallback(() => {
     if (selectedPapers.length === 0) {
       toast.error("No papers selected to open in new tabs.");
       return;
@@ -161,7 +161,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
 
     selectedPapers.forEach((paper) => {
       const url = `/paper/${paper._id}`;
-      window.open(url, "_blank");
+      window.open(url, "_blank", "noopener,noreferrer");
     });
 
     if (selectedPapers.length > 1) {
@@ -208,7 +208,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
         },
       );
     }
-  }, [searchParams, selectedPapers]);
+  }, [selectedPapers]);
 
   const handleDownloadSelected = useCallback(async () => {
     if (downloadInProgress.current) return;
