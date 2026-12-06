@@ -73,7 +73,7 @@ interface FilterActions {
   handleSelectAll: () => void;
   handleDeselectAll: () => void;
   handleDownloadSelected: () => Promise<void>;
-  handleOpenInNewTab: () => void;
+  handleOpenInNewTabs: () => void;
   filtersNotPulled: () => void;
   noAppliedFilters: () => void;
   closeFilters: () => void;
@@ -153,14 +153,14 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
 
   const searchParams = useSearchParams();
 
-  const handleOpenInNewTab = useCallback(async () => {
+  const handleOpenInNewTabs = useCallback(async () => {
     if (selectedPapers.length === 0) {
-      toast.error("No papers selected to open in new tab.");
+      toast.error("No papers selected to open in new tabs.");
       return;
     }
 
     selectedPapers.forEach((paper) => {
-      const url = `http://localhost:3000/paper/${paper._id}`;
+      const url = `/paper/${paper._id}`;
       window.open(url, "_blank");
     });
 
@@ -179,7 +179,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
         (t) => (
           <div className="flex items-start gap-2">
             <span>
-              Opening selected papers — if only one opened,{" "}
+              Opening selected papers - if only one opened,{" "}
               <a
                 href={helpUrl}
                 target="_blank"
@@ -433,7 +433,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,
-      handleOpenInNewTab,
+      handleOpenInNewTabs,
     }),
     [
       handleApplyFilters,
@@ -441,7 +441,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       handleSelectAll,
       handleDeselectAll,
       handleDownloadSelected,
-      handleOpenInNewTab,
+      handleOpenInNewTabs,
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,
