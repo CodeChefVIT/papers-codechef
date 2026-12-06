@@ -63,7 +63,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     handleSelectAll,
     handleDeselectAll,
     handleDownloadSelected,
-    handleOpenInNewTab,
+    handleOpenInNewTabs,
     isDownloading,
   } = useFilters();
 
@@ -76,7 +76,9 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     if (!subject) return;
     const fetchRelatedSubjects = async () => {
       try {
-        const res = await axios.get<ApiResponse<{ related_subjects: string[] }>>("/api/related-subject", {
+        const res = await axios.get<
+          ApiResponse<{ related_subjects: string[] }>
+        >("/api/related-subject", {
           params: { subject },
         });
         const data = res.data.data?.related_subjects;
@@ -161,7 +163,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
             params: { subject },
           },
         );
-        
+
         const data = papersResponse.data.data!;
         const papersData = data?.papers ?? [];
         setFilterOptions(data);
@@ -328,7 +330,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
               onDeselectAll={handleDeselectAll}
               onDownload={() => void handleDownloadSelected()}
               isDownloading={isDownloading}
-              onOpenInNewTab={() => void handleOpenInNewTab()}
+              onOpenInNewTabs={() => void handleOpenInNewTabs()}
             />
           </div>
 
