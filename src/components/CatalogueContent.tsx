@@ -21,6 +21,14 @@ import EmptyState from "./ui/EmptyState";
 import SelectionToolbar from "./SelectionToolbar";
 import SortComponent from "./ui/sorting";
 import { readPinnedSubjects } from "@/lib/utils/pinned-subjects";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
   const [isMounted, setIsMounted] = useState(false);
@@ -63,6 +71,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     handleSelectAll,
     handleDeselectAll,
     handleDownloadSelected,
+    handleOpenInNewTabs,
     isDownloading,
   } = useFilters();
 
@@ -75,7 +84,9 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     if (!subject) return;
     const fetchRelatedSubjects = async () => {
       try {
-        const res = await axios.get<ApiResponse<{ related_subjects: string[] }>>("/api/related-subject", {
+        const res = await axios.get<
+          ApiResponse<{ related_subjects: string[] }>
+        >("/api/related-subject", {
           params: { subject },
         });
         const data = res.data.data?.related_subjects;
@@ -131,6 +142,8 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
     setSelectedAnswerKeyIncluded,
   ]);
 
+  const [confirmOpenTabs, setConfirmOpenTabs] = useState(false);
+
   const handlePinToggle = () => {
     const current = !pinned;
     setPinned(current);
@@ -160,7 +173,7 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
             params: { subject },
           },
         );
-        
+
         const data = papersResponse.data.data!;
         const papersData = data?.papers ?? [];
         setFilterOptions(data);
@@ -327,6 +340,13 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
               onDeselectAll={handleDeselectAll}
               onDownload={() => void handleDownloadSelected()}
               isDownloading={isDownloading}
+              onOpenInNewTabs={() => {
+                if (selectedPapers.length <= 10) {
+                  void handleOpenInNewTabs();
+                } else {
+                  setConfirmOpenTabs(true);
+                }
+              }}
             />
           </div>
 
@@ -398,6 +418,37 @@ const CatalogueContentInner = ({ subject }: { subject: string | null }) => {
           />
         )}
       </div>
+
+      <Dialog open={confirmOpenTabs} onOpenChange={setConfirmOpenTabs}>
+        <DialogContent className="border-2 border-black bg-[#F3F5FF] text-[#070114] shadow-[4px_4px_0_0_#000] dark:border-[#434dba] dark:bg-[#0a0118] dark:text-white dark:shadow-[4px_4px_0_0_#434dba]">
+          <DialogHeader>
+            <DialogTitle>Open {selectedPapers.length} tabs?</DialogTitle>
+            <DialogDescription className="text-gray-600 dark:text-gray-300">
+              You have {selectedPapers.length} papers selected. Opening all of
+              them at once may slow down your browser. Are you sure?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmOpenTabs(false)}
+              className="rounded-full border-2 border-black px-4 py-1.5 text-sm font-semibold transition-colors hover:bg-[#B2B8FF] dark:border-[#434dba] dark:hover:bg-[#434dba]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmOpenTabs(false);
+                void handleOpenInNewTabs();
+              }}
+              className="rounded-full bg-black px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#7480FF] dark:bg-[#7480FF] dark:hover:bg-[#B2B8FF] dark:hover:text-black"
+            >
+              Open {selectedPapers.length} Tabs
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

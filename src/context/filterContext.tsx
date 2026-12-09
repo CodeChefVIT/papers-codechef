@@ -18,6 +18,7 @@ import { type IPaper, type Filters } from "@/interface";
 import posthog from "posthog-js";
 import JSZip from "jszip";
 import { toast } from "react-hot-toast";
+import { X } from "lucide-react";
 import { getSecureUrl, generateFileName } from "@/lib/utils/download";
 
 interface FilterState {
@@ -71,6 +72,7 @@ interface FilterActions {
   handleSelectAll: () => void;
   handleDeselectAll: () => void;
   handleDownloadSelected: () => Promise<void>;
+  handleOpenInNewTabs: () => void;
   filtersNotPulled: () => void;
   noAppliedFilters: () => void;
   closeFilters: () => void;
@@ -145,6 +147,64 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
   }, []);
 
   const searchParams = useSearchParams();
+
+  const handleOpenInNewTabs = useCallback(() => {
+    if (selectedPapers.length === 0) {
+      toast.error("No papers selected to open in new tabs.");
+      return;
+    }
+
+    selectedPapers.forEach((paper) => {
+      const url = `/paper/${paper._id}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    if (selectedPapers.length > 1) {
+      const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+      const isFirefox = /firefox|fxios/i.test(ua);
+      const isSafari =
+        /safari/i.test(ua) && !/chrome|crios|chromium|edg|opr/i.test(ua);
+      const helpUrl = isFirefox
+        ? "https://support.mozilla.org/en-US/kb/pop-blocker-settings-exceptions-troubleshooting#w_pop-up-blocker-settings"
+        : isSafari
+          ? "https://support.apple.com/en-us/102524"
+          : "https://support.google.com/chrome/answer/95472";
+
+      toast(
+        (t) => (
+          <div className="flex items-start gap-2">
+            <span>
+              Opening selected papers - if only one opened,{" "}
+              <a
+                href={helpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#5B4CDB] underline dark:text-[#B2B8FF]"
+              >
+                allow pop-ups
+              </a>{" "}
+              in your address bar.
+            </span>
+            <button
+              type="button"
+              onClick={() => toast.dismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="mt-0.5 shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ),
+        {
+          id: "open-multiple-papers-hint",
+          duration: 6000,
+          className:
+            "!border-2 !border-black !bg-[#F3F5FF] !text-[#070114] !shadow-[2px_2px_0_0_#000] dark:!border-[#434dba] dark:!bg-[#0a0118] dark:!text-white dark:!shadow-[2px_2px_0_0_#434dba]",
+        },
+      );
+    }
+  }, [selectedPapers]);
+
   const handleDownloadSelected = useCallback(async () => {
     if (downloadInProgress.current) return;
     if (selectedPapers.length === 0) {
@@ -161,7 +221,9 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       const zip = new JSZip();
       const uniquePapers = Array.from(
         new Set(selectedPapers.map((paper) => paper._id)),
-      ).map((id) => selectedPapers.find((paper) => paper._id === id)) as IPaper[];
+      ).map((id) =>
+        selectedPapers.find((paper) => paper._id === id),
+      ) as IPaper[];
 
       let failedCount = 0;
       // Different papers can share a generated name (e.g. same subject/exam/slot/year
@@ -298,7 +360,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
     () =>
       Math.ceil(
         (appliedFilters ? filteredPapers.length : papers.length) /
-        papersPerPage,
+          papersPerPage,
       ),
     [appliedFilters, filteredPapers.length, papers.length, papersPerPage],
   );
@@ -366,6 +428,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,
+      handleOpenInNewTabs,
     }),
     [
       handleApplyFilters,
@@ -373,6 +436,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       handleSelectAll,
       handleDeselectAll,
       handleDownloadSelected,
+      handleOpenInNewTabs,
       filtersNotPulled,
       noAppliedFilters,
       closeFilters,
