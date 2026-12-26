@@ -5,6 +5,7 @@ import React, {
   useContext,
   useState,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   type ReactNode,
@@ -106,6 +107,10 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
   const [filteredPapers, setFilteredPapers] = useState<IPaper[]>([]);
   const [selectedPapers, setSelectedPapers] = useState<IPaper[]>([]);
   const [filterOptions, setFilterOptions] = useState<Filters>();
+
+  useEffect(() => {
+    setSelectedPapers([]);
+  }, [subject]);
 
   const [filtersPulled, setFiltersPulled] = useState<boolean>(false);
   const [appliedFilters, setAppliedFilters] = useState<boolean>(false);
