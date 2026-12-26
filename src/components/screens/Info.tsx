@@ -21,10 +21,12 @@ function Info() {
           <div className="mb-8 hidden font-vipnabd text-3xl font-extrabold text-black dark:text-white lg:block lg:text-5xl">
             <span>Prepare to excel in </span>
             <span>your CATs and FATs </span>
-            <span>with CodeChef-</span>
-            <span>VIT’s dedicated </span>
+            <span>with dedicated </span>
             <span>repository of past </span>
-            <span>exam papers</span>
+            <span>exam papers built by </span>
+            <span className="underline underline-offset-4">students</span>
+            <span> for </span>
+            <span className="underline underline-offset-4">students</span>
           </div>
           <div className="w-full">
             <div className="w-full">
