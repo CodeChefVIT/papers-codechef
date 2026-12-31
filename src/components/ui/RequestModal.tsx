@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import axios from 'axios';
+import { browserIdHeaders } from "@/lib/utils/browser-id";
 import toast from 'react-hot-toast';
 import { exams, slots, years } from "@/components/select_options";
 import Fuse from 'fuse.js';
@@ -76,7 +77,7 @@ const RequestModal = ({section = "navbar"} : {section? : string}) => {
                 exam: selectedExam,
                 slot: selectedSlot,
                 year: selectedYear,
-            }),
+            }, { headers: browserIdHeaders() }),
             {
                 loading: "Submitting your request...",
                 success: "Your paper request was submitted successfully",

@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa6";
 import { Mail } from "lucide-react";
 import toast from "react-hot-toast";
+import { browserIdHeaders } from "@/lib/utils/browser-id";
 import type { ApiResponse } from '@/interface'
 import posthog from "posthog-js";
 
@@ -28,7 +29,7 @@ export default function Footer() {
     await toast.promise(
       fetch("/api/subscribe", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...browserIdHeaders() },
         body: JSON.stringify({ email }),
       })     
       .then(async (res) => {

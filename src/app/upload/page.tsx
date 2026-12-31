@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useRef } from "react";
 import toast from "react-hot-toast";
+import { browserIdHeaders } from "@/lib/utils/browser-id";
 import { Button } from "@/components/ui/button";
 import axios, { AxiosError } from "axios";
 import { FiTrash, FiPlus } from "react-icons/fi";
@@ -280,6 +281,7 @@ export default function Page() {
             await axios.post<ApiResponse<uploadResponse>>(
               "/api/upload",
               formData,
+              { headers: browserIdHeaders() },
             );
             return { message: "Papers uploaded successfully!" };
           } catch (error) {
