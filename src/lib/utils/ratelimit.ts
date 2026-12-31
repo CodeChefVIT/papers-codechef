@@ -14,3 +14,5 @@ export const aiUploadRatelimit = allow(5, "900 s");
 export const paperRequestRatelimit = allow(5, "900 s");
 
 export const subscribeRatelimit = allow(3, "1 h");
+
+export const paperCountsRatelimit = allow(120, "60 s");
