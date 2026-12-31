@@ -12,6 +12,7 @@ import {
 import { exams, slots, years } from "@/components/select_options";
 import { Input } from "@/components/ui/input";
 import axios from "axios";
+import { browserIdHeaders } from "@/lib/utils/browser-id";
 import Fuse from "fuse.js";
 import { type IUpcomingPaper } from "@/interface";
 import UpcomingPaper from "../../components/UpcomingPaper";
@@ -110,7 +111,7 @@ export default function PaperRequest() {
           exam: selectedExam,
           slot: selectedSlot,
           year: selectedYear,
-        }),
+        }, { headers: browserIdHeaders() }),
         {
           loading: "Submitting your request...",
           success: "Your paper request was submitted successfully",
