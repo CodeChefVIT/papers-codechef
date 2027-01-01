@@ -202,7 +202,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
         ),
         {
           id: "open-multiple-papers-hint",
-          duration: 6000,
+          duration: Infinity,
           className:
             "!border-2 !border-black !bg-[#F3F5FF] !text-[#070114] !shadow-[2px_2px_0_0_#000] dark:!border-[#434dba] dark:!bg-[#0a0118] dark:!text-white dark:!shadow-[2px_2px_0_0_#434dba]",
         },
