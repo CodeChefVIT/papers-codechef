@@ -1,7 +1,13 @@
 "use client";
 
 import React from "react";
-import { CheckSquare, Square, Download, Loader2 } from "lucide-react";
+import {
+  CheckSquare,
+  Square,
+  Download,
+  Loader2,
+  ExternalLink,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SelectionToolbarProps {
@@ -11,6 +17,7 @@ interface SelectionToolbarProps {
   onDeselectAll: () => void;
   onDownload: () => void;
   isDownloading: boolean;
+  onOpenInNewTabs: () => void;
 }
 
 const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
@@ -20,6 +27,7 @@ const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
   onDeselectAll,
   onDownload,
   isDownloading,
+  onOpenInNewTabs,
 }) => {
   const allSelected = totalCount > 0 && selectedCount === totalCount;
   const hasSelection = selectedCount > 0;
@@ -56,6 +64,25 @@ const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
 
       <button
         type="button"
+        onClick={onOpenInNewTabs}
+        disabled={!hasSelection}
+        className={cn(
+          "flex items-center gap-1.5 rounded-full bg-black px-3 py-1.5 text-white transition-colors dark:bg-[#7480FF]",
+          hasSelection
+            ? "hover:bg-[#7480FF] dark:hover:bg-[#B2B8FF] dark:hover:text-black"
+            : "cursor-not-allowed opacity-40",
+        )}
+      >
+        <ExternalLink size={16} />
+        <span className="hidden sm:inline">
+          {hasSelection
+            ? `Open (${selectedCount}) in New Tabs`
+            : "Open Selected in New Tabs"}
+        </span>
+      </button>
+
+      <button
+        type="button"
         onClick={onDownload}
         disabled={!hasSelection || isDownloading}
         aria-busy={isDownloading}
@@ -79,7 +106,9 @@ const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
               : "Download Selected"}
         </span>
         <span className="sm:hidden">
-          {isDownloading ? "Zipping…" : `Download${hasSelection ? ` (${selectedCount})` : ""}`}
+          {isDownloading
+            ? "Zipping…"
+            : `Download${hasSelection ? ` (${selectedCount})` : ""}`}
         </span>
       </button>
     </div>
